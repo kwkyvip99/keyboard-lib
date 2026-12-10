@@ -1,0 +1,28 @@
+name: Build arm64 lib (16KB)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack sources
+        run: unzip -q src.zip
+
+      - name: Build with the NDK preinstalled on the runner
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          echo "Using NDK: $ANDROID_NDK_HOME"
+          chmod +x build_arm64.sh
+          ./build_arm64.sh
+
+      - name: Show alignment (should end with 0x4000)
+        run: readelf -lW lib/arm64-v8a/libjni_latinime_pt2_new.so | grep LOAD
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libjni_latinime_pt2_new-arm64
+          path: lib/arm64-v8a/libjni_latinime_pt2_new.so
